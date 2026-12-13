@@ -1,14 +1,45 @@
 <!doctype html>
-<html>
+<html lang="ko">
 
 <head>
   <title>치과 - Welcome</title>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <h1><a href="치과.html">치과</a></h1>
+  <div id="crown-track">
+    <section id="crown-stage">
+      <h2>크라운이 씌워지기까지</h2>
+      <svg viewBox="0 0 400 470" role="img" aria-label="어금니를 다듬고 크라운을 씌우는 도해">
+<defs><clipPath id="cut"><rect id="cutRect" x="0" y="0" width="400" height="260"/></clipPath></defs>
+<g stroke="var(--line)" stroke-width="3" stroke-linejoin="round">
+<path fill="var(--dentin)" d="M110 260H290C290 320 275 420 250 445C225 460 232 350 200 330C168 350 175 460 150 445C125 420 110 320 110 260Z"/>
+<path fill="var(--dentin)" d="M122 260L138 170Q142 155 158 155L185 165Q200 173 215 165L242 155Q258 155 262 170L278 260Z"/>
+<g clip-path="url(#cut)">
+<path fill="var(--tooth)" d="M110 260C80 220 80 140 110 118C130 95 160 100 180 125Q200 140 220 125C240 95 270 95 290 118C320 140 320 220 290 260Z"/>
+<path fill="#8a6b4a" stroke="none" d="M170 120Q200 142 228 118Q224 158 200 162Q176 156 170 120Z"/>
+</g>
+<g id="crown" opacity="0">
+<path fill="var(--crown)" fill-rule="evenodd" d="M110 260C80 220 80 140 110 118C130 95 160 100 180 125Q200 140 220 125C240 95 270 95 290 118C320 140 320 220 290 260ZM122 260L138 170Q142 155 158 155L185 165Q200 173 215 165L242 155Q258 155 262 170L278 260Z"/>
+</g>
+</g>
+<path d="M40 290Q75 245 108 262M292 262Q325 245 360 290" fill="none" stroke="#e58f8f" stroke-width="14" stroke-linecap="round"/>
+<g id="bur" opacity="0">
+<rect x="-4" y="-78" width="8" height="62" rx="3" fill="#8d9aa3"/>
+<path d="M-11-18H11L7 14Q0 22-7 14Z" fill="#b9c4cb" stroke="#5d6b74" stroke-width="2"/>
+<path d="M-9-10L9-2M-8 0L8 8" stroke="#5d6b74" stroke-width="2"/>
+<g id="dust" fill="var(--accent)"><circle cx="-22" cy="12" r="3"/><circle cx="23" cy="6" r="2.5"/><circle cx="-30" cy="-4" r="2"/><circle cx="31" cy="18" r="2"/></g>
+</g>
+</svg>
+      <p id="cap" aria-live="polite"></p>
+      <div id="bar"><div id="fill"></div></div>
+      <p class="crown-note">이해를 돕기 위한 도해이며, 실제 치료는 진단에 따라 달라집니다.</p>
+      <a class="crown-skip" href="#grid">진료 안내 바로가기</a>
+    </section>
+  </div>
   <div id="grid">
     <ol>
       <li><a href="의료진.html">의료진</a></li>
@@ -20,19 +51,50 @@
       <p>
         저희 치과는 '환자의 아픔'을 함께 공감하면서 환자와의 신뢰를 쌓아가고자 노력합니다.
       </p>
-      <p>
-        진료철학
+      <p>진료철학</p>
       <ul>
-        <li>빠른보다, 바른 진료를 하는 치과</li>
+        <li>빠름보다, 바른 진료를 하는 치과</li>
         <li>과잉진료 없는 치과</li>
         <li>자연치아를 최대한 살리는 치과</li>
         <li>건강보험치료를 먼저 권하는 치과</li>
-        <li>통증을 최소화 하는 치과</li>
+        <li>통증을 최소화하는 치과</li>
         <li>철저한 기구소독과 위생을 실천하는 치과</li>
       </ul>
+    </div>
+  </div>
 
-      </P>
-
+  <script>
+const $=id=>document.getElementById(id);
+const steps=[
+["손상된 어금니","아래로 스크롤해 치료 과정을 살펴보세요."],
+["치아 다듬기","크라운이 들어갈 공간만큼 치아를 다듬습니다."],
+["다듬은 치아","남은 치아가 크라운을 받쳐 주는 기둥이 됩니다."],
+["크라운 끼우기","치아 모양에 맞춘 크라운을 씌웁니다."],
+["완성","맞물림과 경계를 확인하고 마무리합니다."]];
+const clamp=v=>Math.min(1,Math.max(0,v));
+let last=-1;
+function draw(){
+  const t=$("crown-track"),r=t.getBoundingClientRect();
+  const p=clamp(-r.top/(r.height-$("crown-stage").offsetHeight||1));
+  const prep=clamp((p-.12)/.38), seat=clamp((p-.62)/.26);
+  const y=90+prep*175;
+  $("cutRect").setAttribute("y",y);
+  $("cutRect").setAttribute("height",Math.max(0,265-y));
+  const cutting=prep>0&&prep<1;
+  $("bur").setAttribute("opacity",cutting?1:0);
+  $("bur").setAttribute("transform",`translate(${200+Math.sin(prep*Math.PI*9)*92} ${y})`);
+  $("dust").setAttribute("transform",`rotate(${prep*2400})`);
+  const ease=1-Math.pow(1-seat,3);
+  $("crown").setAttribute("opacity",clamp((p-.6)/.05));
+  $("crown").setAttribute("transform",`translate(0 ${(ease-1)*105})`);
+  $("fill").style.transform=`scaleX(${p})`;
+  const s=p<.12?0:p<.5?1:p<.62?2:p<.9?3:4;
+  if(s!==last){last=s;$("cap").innerHTML=`<b>${steps[s][0]}</b>${steps[s][1]}`;}
+}
+addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
+addEventListener("resize",draw);
+draw();
+</script>
 </body>
 
 </html>
