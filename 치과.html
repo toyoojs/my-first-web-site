@@ -10,10 +10,12 @@
 
 <body>
   <h1><a href="치과.html">치과</a></h1>
-  <div id="crown-track">
-    <section id="crown-stage">
-      <h2>크라운이 씌워지기까지</h2>
-      <svg viewBox="0 0 400 470" role="img" aria-label="어금니를 다듬고 크라운을 씌우는 도해">
+  <section id="crown-hero">
+    <h2>크라운이 씌워지기까지</h2>
+    <p>아래로 스크롤해 보세요</p>
+  </section>
+  <div id="crown-fig">
+    <svg viewBox="0 0 400 470" role="img" aria-label="어금니를 다듬고 크라운을 씌우는 도해">
 <defs><clipPath id="cut"><rect id="cutRect" x="0" y="0" width="400" height="260"/></clipPath></defs>
 <g stroke="var(--line)" stroke-width="3" stroke-linejoin="round">
 <path fill="var(--dentin)" d="M110 260H290C290 320 275 420 250 445C225 460 232 350 200 330C168 350 175 460 150 445C125 420 110 320 110 260Z"/>
@@ -34,11 +36,6 @@
 <g id="dust" fill="var(--accent)"><circle cx="-22" cy="12" r="3"/><circle cx="23" cy="6" r="2.5"/><circle cx="-30" cy="-4" r="2"/><circle cx="31" cy="18" r="2"/></g>
 </g>
 </svg>
-      <p id="cap" aria-live="polite"></p>
-      <div id="bar"><div id="fill"></div></div>
-      <p class="crown-note">이해를 돕기 위한 도해이며, 실제 치료는 진단에 따라 달라집니다.</p>
-      <a class="crown-skip" href="#grid">진료 안내 바로가기</a>
-    </section>
   </div>
   <div id="grid">
     <ol>
@@ -60,36 +57,33 @@
         <li>통증을 최소화하는 치과</li>
         <li>철저한 기구소독과 위생을 실천하는 치과</li>
       </ul>
+      <section class="step" id="s1"><h3>치아 다듬기</h3><p>크라운이 들어갈 공간만큼 치아를 다듬습니다.</p></section>
+      <section class="step" id="s2"><h3>다듬은 치아</h3><p>남은 치아가 크라운을 받쳐 주는 기둥이 됩니다.</p></section>
+      <section class="step" id="s3"><h3>크라운 끼우기</h3><p>치아 모양에 맞춘 크라운을 씌웁니다.</p></section>
+      <section class="step" id="s4"><h3>완성</h3><p>맞물림과 경계를 확인하고 마무리합니다.</p></section>
+      <p class="crown-note">이해를 돕기 위한 도해이며, 실제 치료는 진단에 따라 달라집니다.</p>
     </div>
   </div>
 
   <script>
 const $=id=>document.getElementById(id);
-const steps=[
-["손상된 어금니","아래로 스크롤해 치료 과정을 살펴보세요."],
-["치아 다듬기","크라운이 들어갈 공간만큼 치아를 다듬습니다."],
-["다듬은 치아","남은 치아가 크라운을 받쳐 주는 기둥이 됩니다."],
-["크라운 끼우기","치아 모양에 맞춘 크라운을 씌웁니다."],
-["완성","맞물림과 경계를 확인하고 마무리합니다."]];
 const clamp=v=>Math.min(1,Math.max(0,v));
-let last=-1;
+function at(id){const v=innerHeight*.7;return clamp((v-$(id).getBoundingClientRect().top)/(v*.9));}
 function draw(){
-  const t=$("crown-track"),r=t.getBoundingClientRect();
-  const p=clamp(-r.top/(r.height-$("crown-stage").offsetHeight||1));
-  const prep=clamp((p-.12)/.38), seat=clamp((p-.62)/.26);
-  const y=90+prep*175;
-  $("cutRect").setAttribute("y",y);
-  $("cutRect").setAttribute("height",Math.max(0,265-y));
-  const cutting=prep>0&&prep<1;
-  $("bur").setAttribute("opacity",cutting?1:0);
-  $("bur").setAttribute("transform",`translate(${200+Math.sin(prep*Math.PI*9)*92} ${y})`);
+  const m=clamp(scrollY/(innerHeight*.6)), e=m*m*(3-2*m);
+  const small=innerWidth<=800;
+  const x=innerWidth*(.5+((small?.76:.74)-.5)*e), y=innerHeight*(.6-.1*e), k=1-(small?.5:.1)*e;
+  $("crown-fig").style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${k})`;
+  const prep=at("s1"), seat=at("s3");
+  const cy=90+prep*175;
+  $("cutRect").setAttribute("y",cy);
+  $("cutRect").setAttribute("height",Math.max(0,265-cy));
+  $("bur").setAttribute("opacity",prep>0&&prep<1?1:0);
+  $("bur").setAttribute("transform",`translate(${200+Math.sin(prep*Math.PI*9)*92} ${cy})`);
   $("dust").setAttribute("transform",`rotate(${prep*2400})`);
   const ease=1-Math.pow(1-seat,3);
-  $("crown").setAttribute("opacity",clamp((p-.6)/.05));
+  $("crown").setAttribute("opacity",clamp(seat*6));
   $("crown").setAttribute("transform",`translate(0 ${(ease-1)*105})`);
-  $("fill").style.transform=`scaleX(${p})`;
-  const s=p<.12?0:p<.5?1:p<.62?2:p<.9?3:4;
-  if(s!==last){last=s;$("cap").innerHTML=`<b>${steps[s][0]}</b>${steps[s][1]}`;}
 }
 addEventListener("scroll",()=>requestAnimationFrame(draw),{passive:true});
 addEventListener("resize",draw);
